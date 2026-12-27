@@ -51,3 +51,5 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs th-sso-salary
 ## 已知限制與下一步
 - 待機緣由 **GH 發布員** 接手建倉 `peterkuo/th-sso-salary`、推送 `main`、啟用 Pages 並投遞 `directory-queue`（帶 `data-region="TH"`）。
 - 日後轉正（移除 `Beta`）前，須依 `languages.md` 與 `PERSONA-QA.md` 補齊全 18 語系 UI 與 5 角色黑盒假人驗貨及實機 Safari / Chrome 安裝測試。
+
+- 2026-12-27 (v001): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
