@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html data-region="TH" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="TH Net Salary &amp; SSO Calc — Thailand monthly payroll calculator for Social Security Fund (SSO 5%, 750 THB cap), Provident Fund (PVD), and PND.1 monthly withholding tax.">
+  <meta name="description" content="TH Net Salary &amp; SSO Calc — Thailand monthly payroll calculator for Social Security Fund (SSO 5%, 875 THB cap), Provident Fund (PVD), and PND.1 monthly withholding tax.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="TH Net Salary &amp; SSO Calc">
-  <meta property="og:description" content="Calculate Thailand monthly net take-home pay, SSO (5% capped at ฿750), PVD, and PND.1 withholding offline.">
+  <meta property="og:description" content="Calculate Thailand monthly net take-home pay, SSO (5% capped at ฿875), PVD, and PND.1 withholding offline.">
   <title>TH Net Salary &amp; SSO Calc</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -39,10 +39,10 @@
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+    <p id="lawWarning" role="status" hidden></p>
 
     <section class="card hero-card" aria-live="polite">
       <div class="hero-head">
@@ -91,10 +91,10 @@
         </div>
         <div class="stepper">
           <button id="grossDown" type="button" aria-label="-1,000">−1k</button>
-          <input id="gross" type="number" inputmode="numeric" min="0" max="2000000" step="500" value="45000">
+          <input size="1" id="gross" type="number" inputmode="numeric" min="0" max="2000000" step="1" value="45000">
           <button id="grossUp" type="button" aria-label="+1,000">+1k</button>
         </div>
-        <input id="grossRange" type="range" min="10000" max="200000" step="1000" value="45000" aria-label="Monthly gross salary slider">
+        <input size="1" id="grossRange" type="range" min="0" max="200000" step="1000" value="45000" aria-label="Monthly gross salary slider">
       </div>
 
       <div class="field">
@@ -112,7 +112,7 @@
         <label for="allowances" class="label" data-text="allowLabel">Extra annual tax allowances (THB)</label>
         <div class="stepper">
           <button id="allowDown" type="button" aria-label="-10,000">−10k</button>
-          <input id="allowances" type="number" inputmode="numeric" min="0" max="2000000" step="5000" value="0">
+          <input size="1" id="allowances" type="number" inputmode="numeric" min="0" max="2000000" step="1" value="0">
           <button id="allowUp" type="button" aria-label="+10,000">+10k</button>
         </div>
         <small class="muted" data-text="allowHint"></small>
@@ -156,6 +156,7 @@
         <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
       </div>
       <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      <small class="law-source"></small>
     </section>
   </main>
 
@@ -164,6 +165,7 @@
       <h2 id="guide" data-text="help">Help &amp; Tax Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <button id="share" type="button" class="share-btn">
       <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
@@ -173,8 +175,8 @@
     <section class="help-section">
       <h3 data-text="ssoRuleHeading">SSO Wage Base Cap Rule</h3>
       <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-sso-rule="standard15000" data-text="ssoRuleStandard">Standard ฿15,000 cap (Max ฿750/mo)</button>
-        <button type="button" class="rule-btn" data-sso-rule="proposed17500" data-text="ssoRuleProposed">Proposed ฿17,500 cap (Max ฿875/mo)</button>
+        <button type="button" class="rule-btn" data-sso-rule="standard15000" data-text="ssoRuleStandard">2025 ฿15,000 cap (Max ฿750/mo)</button>
+        <button type="button" class="rule-btn" data-sso-rule="proposed17500" data-text="ssoRuleProposed">2026 ฿17,500 cap (Max ฿875/mo)</button>
       </div>
       <p data-text="ssoRuleNote"></p>
     </section>
@@ -182,6 +184,7 @@
     <section class="help-section">
       <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
       <p data-text="regionNotice"></p>
+      <small class="law-source"></small>
     </section>
 
     <!-- web:install -->

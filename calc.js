@@ -1,5 +1,28 @@
 'use strict';
 
+// Annual review is a maintenance checkpoint, not a statutory sunset.
+const LAW_META = Object.freeze({
+  region: 'TH',
+  taxYear: 2026,
+  effectiveFrom: '2026-01-01',
+  reviewDue: '2026-12-31',
+  authority: "SSO Thailand · §33",
+  officialUrl: 'https://songkhla.prd.go.th/th/content/category/detail/id/33/iid/477946'
+});
+
+// Anchor the native step grid at the entered value, including off-grid amounts.
+function sliderBounds(value) {
+  const step = 1000;
+  const min = Number((value % step).toFixed(8));
+  const max = Math.min(2000000, Math.max(200000, Math.ceil(value / 200000) * 200000));
+  return { min, max };
+}
+
+function needsLawReview(now = new Date()) {
+  // Both jurisdictions use UTC+7, including at the year boundary.
+  return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10) > LAW_META.reviewDue;
+}
+
 // Thailand monthly payroll constants (2025-2026 statutory baseline).
 const TH_PAYROLL_CONSTANTS = Object.freeze({
   SSO_RATE: 0.05,
@@ -165,6 +188,7 @@ function calculatePayroll(input = {}) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    LAW_META, needsLawReview, sliderBounds,
     TH_PAYROLL_CONSTANTS,
     computeAnnualTax,
     calculatePayroll

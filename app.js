@@ -13,7 +13,7 @@ const DEFAULTS = Object.freeze({
   grossMonthly: 45000,
   pvdRate: 5,
   extraAllowances: 0,
-  ssoRule: 'standard15000'
+  ssoRule: 'proposed17500'
 });
 
 function loadState() {
@@ -26,7 +26,7 @@ function loadState() {
       grossMonthly: Number.isFinite(Number(parsed.grossMonthly)) ? Math.max(0, Math.min(2000000, Number(parsed.grossMonthly))) : DEFAULTS.grossMonthly,
       pvdRate: [0, 3, 5, 10, 15].includes(Number(parsed.pvdRate)) ? Number(parsed.pvdRate) : DEFAULTS.pvdRate,
       extraAllowances: Number.isFinite(Number(parsed.extraAllowances)) ? Math.max(0, Math.min(2000000, Number(parsed.extraAllowances))) : DEFAULTS.extraAllowances,
-      ssoRule: parsed.ssoRule === 'proposed17500' ? 'proposed17500' : 'standard15000'
+      ssoRule: parsed.ssoRule === 'standard15000' ? 'standard15000' : 'proposed17500'
     };
   } catch {
     return { ...DEFAULTS };
@@ -94,7 +94,22 @@ function fmtCompactBaht(n) {
   return '฿' + Math.round(n);
 }
 
+function updateLawNotice() {
+  const banner = el('lawWarning');
+  banner.hidden = !needsLawReview();
+  banner.textContent = currentLang() === 'en'
+    ? 'Review due. Check the latest official guidance before using these estimates.'
+    : 'ถึงเวลาทบทวนข้อมูล โปรดตรวจสอบประกาศล่าสุดของทางการก่อนใช้ผลคำนวณ';
+  for (const node of document.querySelectorAll('.law-source')) {
+    node.textContent = LAW_META.taxYear + ' · ' + LAW_META.authority;
+    node.title = LAW_META.officialUrl;
+  }
+}
+document.addEventListener('visibilitychange', updateLawNotice);
+window.addEventListener('pageshow', updateLawNotice);
+
 function translate() {
+  updateLawNotice();
   const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
@@ -264,7 +279,7 @@ function render() {
     .replace('{amt}', fmtBaht(Math.round(res.annualNet)))
     .replace('{taxPct}', (res.effectiveTaxRate * 100).toFixed(1));
 
-  el('ssoValue').textContent = fmtBaht(Math.round(res.ssoMonthly));
+  el('ssoValue').textContent = fmtBaht(Math.round(res.ssoMonthly)) + (state.ssoRule === 'standard15000' ? ' · 2025' : ' · 2026');
   el('pvdValue').textContent = fmtBaht(Math.round(res.pvdMonthly));
   el('taxValue').textContent = fmtBaht(Math.round(res.pnd1Monthly));
 
@@ -279,7 +294,11 @@ function render() {
   el('bdEmployerSso').textContent = fmtBaht(Math.round(res.employerSsoMonthly));
 
   if (document.activeElement !== el('gross')) el('gross').value = String(state.grossMonthly);
-  el('grossRange').value = String(Math.min(200000, Math.max(10000, state.grossMonthly)));
+  const slider = el('grossRange');
+  const bounds = sliderBounds(state.grossMonthly);
+  slider.min = String(bounds.min);
+  slider.max = String(Math.max(Number(slider.max), bounds.max));
+  slider.value = String(state.grossMonthly);
   if (document.activeElement !== el('allowances')) el('allowances').value = String(state.extraAllowances);
 
   for (const btn of document.querySelectorAll('[data-gross]')) {
@@ -313,6 +332,7 @@ for (const btn of document.querySelectorAll('[data-sso-rule]')) {
 
 el('grossDown').onclick = () => updateState({ grossMonthly: Math.max(0, state.grossMonthly - 1000) });
 el('grossUp').onclick = () => updateState({ grossMonthly: Math.min(2000000, state.grossMonthly + 1000) });
+el('gross').onblur = () => { el('gross').value = String(state.grossMonthly); };
 el('gross').oninput = () => {
   const v = Number(el('gross').value);
   if (Number.isFinite(v) && v >= 0) updateState({ grossMonthly: Math.min(2000000, Math.round(v)) });
@@ -321,6 +341,7 @@ el('grossRange').oninput = () => updateState({ grossMonthly: Number(el('grossRan
 
 el('allowDown').onclick = () => updateState({ extraAllowances: Math.max(0, state.extraAllowances - 10000) });
 el('allowUp').onclick = () => updateState({ extraAllowances: Math.min(2000000, state.extraAllowances + 10000) });
+el('allowances').onblur = () => { el('allowances').value = String(state.extraAllowances); };
 el('allowances').oninput = () => {
   const v = Number(el('allowances').value);
   if (Number.isFinite(v) && v >= 0) updateState({ extraAllowances: Math.min(2000000, Math.round(v)) });

@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html data-region="TH" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="TH Net Salary &amp; SSO Calc — Thailand monthly payroll calculator for Social Security Fund (SSO 5%, 750 THB cap), Provident Fund (PVD), and PND.1 monthly withholding tax.">
+  <meta name="description" content="TH Net Salary &amp; SSO Calc — Thailand monthly payroll calculator for Social Security Fund (SSO 5%, 875 THB cap), Provident Fund (PVD), and PND.1 monthly withholding tax.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="TH Net Salary &amp; SSO Calc">
-  <meta property="og:description" content="Calculate Thailand monthly net take-home pay, SSO (5% capped at ฿750), PVD, and PND.1 withholding offline.">
+  <meta property="og:description" content="Calculate Thailand monthly net take-home pay, SSO (5% capped at ฿875), PVD, and PND.1 withholding offline.">
   <title>TH Net Salary &amp; SSO Calc</title>
   <meta name="robots" content="noindex">
   <style>
@@ -35,12 +35,12 @@
 
 [hidden] { display: none !important; }
 /* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root { --top-gap: 16px }
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px, 6svh, 72px) }
+  :root { --top-gap: clamp(12px, 2svh, 24px) }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 10px }
 }
 
 body {
@@ -49,6 +49,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
 }
 
@@ -56,6 +57,7 @@ main {
   width: min(100%, 46rem);
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
 }
@@ -146,6 +148,7 @@ button:active { filter: brightness(0.92) }
   border-radius: var(--radius);
   padding: 14px 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
 }
@@ -232,6 +235,7 @@ button:active { filter: brightness(0.92) }
   border-radius: 10px;
   padding: 8px 10px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 
@@ -258,6 +262,7 @@ button:active { filter: brightness(0.92) }
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
   min-width: 0;
 }
@@ -380,6 +385,7 @@ input[type="range"] {
   border-radius: 10px;
   padding: 8px 10px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 
@@ -480,6 +486,7 @@ p { margin-top: .25rem }
 
 .rule-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin-block: 8px;
 }
@@ -572,6 +579,40 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     scroll-behavior: auto !important;
   }
 }
+
+#lawWarning {
+  margin: 0;
+  padding: 8px 12px;
+  color: #644607;
+  background: #fff2bf;
+  border-radius: 10px;
+  font-size: .9rem;
+}
+.law-source { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere }
+dialog #language { width: 100%; margin-block: 6px }
+input, output, .num { min-width: 0; font-variant-numeric: tabular-nums }
+output, .num { overflow-wrap: anywhere }
+.topbar { flex-wrap: nowrap }
+.brand { flex: 1 }
+@media (max-width: 600px) {
+  :root { --top-gap: 10px }
+  .title-row { gap: 4px; flex-wrap: nowrap }
+  .title-row strong { font-size: clamp(.87rem, 4vw, 1rem); line-height: 1.15 }
+  .region-badge { display: none }
+  .card { padding: 12px; gap: 9px }
+}
+@media (min-width: 980px) {
+  main {
+    width: min(100%, 73rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .topbar, #lawWarning, .mode-tabs { grid-column: 1 / -1 }
+  .hero-card { grid-column: 1 }
+  .controls-card { grid-column: 1 }
+  main > section.card:last-of-type { grid-column: 2; grid-row: 3 / span 2 }
+  #lawWarning[hidden] ~ section.card:last-of-type { grid-row: 2 / span 2 }
+}
 </style>
 </head>
 <body>
@@ -589,10 +630,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+    <p id="lawWarning" role="status" hidden></p>
 
     <section class="card hero-card" aria-live="polite">
       <div class="hero-head">
@@ -641,10 +682,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         </div>
         <div class="stepper">
           <button id="grossDown" type="button" aria-label="-1,000">−1k</button>
-          <input id="gross" type="number" inputmode="numeric" min="0" max="2000000" step="500" value="45000">
+          <input size="1" id="gross" type="number" inputmode="numeric" min="0" max="2000000" step="1" value="45000">
           <button id="grossUp" type="button" aria-label="+1,000">+1k</button>
         </div>
-        <input id="grossRange" type="range" min="10000" max="200000" step="1000" value="45000" aria-label="Monthly gross salary slider">
+        <input size="1" id="grossRange" type="range" min="0" max="200000" step="1000" value="45000" aria-label="Monthly gross salary slider">
       </div>
 
       <div class="field">
@@ -662,7 +703,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         <label for="allowances" class="label" data-text="allowLabel">Extra annual tax allowances (THB)</label>
         <div class="stepper">
           <button id="allowDown" type="button" aria-label="-10,000">−10k</button>
-          <input id="allowances" type="number" inputmode="numeric" min="0" max="2000000" step="5000" value="0">
+          <input size="1" id="allowances" type="number" inputmode="numeric" min="0" max="2000000" step="1" value="0">
           <button id="allowUp" type="button" aria-label="+10,000">+10k</button>
         </div>
         <small class="muted" data-text="allowHint"></small>
@@ -706,6 +747,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
       </div>
       <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      <small class="law-source"></small>
     </section>
   </main>
 
@@ -714,6 +756,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
       <h2 id="guide" data-text="help">Help &amp; Tax Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <button id="share" type="button" class="share-btn">
       <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
@@ -723,8 +766,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     <section class="help-section">
       <h3 data-text="ssoRuleHeading">SSO Wage Base Cap Rule</h3>
       <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-sso-rule="standard15000" data-text="ssoRuleStandard">Standard ฿15,000 cap (Max ฿750/mo)</button>
-        <button type="button" class="rule-btn" data-sso-rule="proposed17500" data-text="ssoRuleProposed">Proposed ฿17,500 cap (Max ฿875/mo)</button>
+        <button type="button" class="rule-btn" data-sso-rule="standard15000" data-text="ssoRuleStandard">2025 ฿15,000 cap (Max ฿750/mo)</button>
+        <button type="button" class="rule-btn" data-sso-rule="proposed17500" data-text="ssoRuleProposed">2026 ฿17,500 cap (Max ฿875/mo)</button>
       </div>
       <p data-text="ssoRuleNote"></p>
     </section>
@@ -732,6 +775,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     <section class="help-section">
       <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
       <p data-text="regionNotice"></p>
+      <small class="law-source"></small>
     </section>
 
     <p data-text="fixedVersion"></p>
@@ -820,9 +864,9 @@ const messages = {
     "undo": "Undo",
     "disclaimerShort": "Local estimation only (Thailand 2025–2026 payroll rules). Not official tax, legal, or financial advice.",
     "ssoRuleHeading": "SSO Wage Base Cap Rule",
-    "ssoRuleStandard": "Standard ฿15,000 cap (Max ฿750/mo — Current Law)",
-    "ssoRuleProposed": "Proposed ฿17,500 cap (Max ฿875/mo — 2026 Draft)",
-    "ssoRuleNote": "Section 33 Social Security Fund (SSO) deducts 5% of monthly salary (min wage base ฿1,650, standard cap ฿15,000 = ฿750/mo). PVD employee contributions (0–15%) reduce taxable income up to 15% of salary and ฿500,000/yr combined retirement cap. PND.1 withholding annualizes monthly pay minus 50% expenses (max ฿100,000), ฿60,000 personal allowance, SSO, PVD, and extra allowances across 0%–35% brackets.",
+    "ssoRuleStandard": "Standard ฿15,000 cap (Max ฿750/mo — 2025)",
+    "ssoRuleProposed": "2026 ฿17,500 cap (Max ฿875/mo — §33)",
+    "ssoRuleNote": "Section 33 Social Security Fund (SSO) deducts 5% of monthly salary (min wage base ฿1,650, 2026 cap ฿17,500 = ฿875/mo). PVD employee contributions (0–15%) reduce taxable income up to 15% of salary and ฿500,000/yr combined retirement cap. PND.1 withholding annualizes monthly pay minus 50% expenses (max ฿100,000), ฿60,000 personal allowance, SSO, PVD, and extra allowances across 0%–35% brackets.",
     "regionHeading": "Applicable Country & Disclaimer",
     "regionNotice": "Built specifically for Thailand (TH) Section 33 monthly payroll, Social Security (SSO), Provident Fund (PVD), and PND.1 personal income tax withholding using 2025–2026 statutory constants. Figures are rounded estimates for local reference only — verify exact payslip deductions with your employer HR or Revenue Department.",
     "pastTitle": "Version history",
@@ -893,9 +937,9 @@ const messages = {
     "undo": "เลิกทำ",
     "disclaimerShort": "ใช้สำหรับประมาณการบนอุปกรณ์เท่านั้น (อ้างอิงเกณฑ์ไทยปี 2025–2026) ไม่ใช่คำแนะนำทางกฎหมายหรือภาษีอย่างเป็นทางการ",
     "ssoRuleHeading": "เพดานค่าจ้างประกันสังคม (มาตรา 33)",
-    "ssoRuleStandard": "เพดาน 15,000 บาท (หักสูงสุด 750 บาท/เดือน — กฎหมายปัจจุบัน)",
-    "ssoRuleProposed": "เพดาน 17,500 บาท (หักสูงสุด 875 บาท/เดือน — ร่างปรับปี 2026)",
-    "ssoRuleNote": "ประกันสังคมมาตรา 33 หัก 5% ของค่าจ้าง (ฐานขั้นต่ำ 1,650 บาท เพดานมาตรฐาน 15,000 บาท = สูงสุด 750 บาท/เดือน) กองทุนสำรองเลี้ยงชีพ (PVD 0–15%) ใช้ลดหย่อนได้ตามจริงไม่เกิน 15% ของค่าจ้างและรวมกลุ่มเกษียณไม่เกิน 500,000 บาท/ปี ส่วนภาษีหัก ณ ที่จ่าย (ภ.ง.ด.1) คำนวณจากรายได้ทั้งปีหักค่าใช้จ่าย 50% (สูงสุด 100,000 บาท) ค่าลดหย่อนส่วนตัว 60,000 บาท ประกันสังคม PVD และลดหย่อนเพิ่มเติม ตามอัตราก้าวหน้า 0%–35%",
+    "ssoRuleStandard": "เพดาน 15,000 บาท (หักสูงสุด 750 บาท/เดือน — 2025)",
+    "ssoRuleProposed": "เพดาน 17,500 บาท (หักสูงสุด 875 บาท/เดือน — ปี 2026)",
+    "ssoRuleNote": "ประกันสังคมมาตรา 33 หัก 5% ของค่าจ้าง (ฐานขั้นต่ำ 1,650 บาท เพดานปี 2026 17,500 บาท = สูงสุด 875 บาท/เดือน) กองทุนสำรองเลี้ยงชีพ (PVD 0–15%) ใช้ลดหย่อนได้ตามจริงไม่เกิน 15% ของค่าจ้างและรวมกลุ่มเกษียณไม่เกิน 500,000 บาท/ปี ส่วนภาษีหัก ณ ที่จ่าย (ภ.ง.ด.1) คำนวณจากรายได้ทั้งปีหักค่าใช้จ่าย 50% (สูงสุด 100,000 บาท) ค่าลดหย่อนส่วนตัว 60,000 บาท ประกันสังคม PVD และลดหย่อนเพิ่มเติม ตามอัตราก้าวหน้า 0%–35%",
     "regionHeading": "ประเทศที่ใช้งานได้และข้อจำกัดความรับผิดชอบ",
     "regionNotice": "ออกแบบมาเฉพาะระบบเงินเดือนพนักงานประจำในประเทศไทย (TH) ตามหลักเกณฑ์ประกันสังคม (SSO) กองทุนสำรองเลี้ยงชีพ (PVD) และภาษีหัก ณ ที่จ่าย ภ.ง.ด.1 ปี 2025–2026 ตัวเลขเป็นการประมาณการบนเครื่องเท่านั้น กรุณาตรวจสอบยอดจริงกับฝ่ายบุคคลหรือกรมสรรพากร",
     "pastTitle": "ประวัติเวอร์ชัน",
@@ -942,6 +986,29 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 </script>
 <script>
 'use strict';
+
+// Annual review is a maintenance checkpoint, not a statutory sunset.
+const LAW_META = Object.freeze({
+  region: 'TH',
+  taxYear: 2026,
+  effectiveFrom: '2026-01-01',
+  reviewDue: '2026-12-31',
+  authority: "SSO Thailand · §33",
+  officialUrl: 'https://songkhla.prd.go.th/th/content/category/detail/id/33/iid/477946'
+});
+
+// Anchor the native step grid at the entered value, including off-grid amounts.
+function sliderBounds(value) {
+  const step = 1000;
+  const min = Number((value % step).toFixed(8));
+  const max = Math.min(2000000, Math.max(200000, Math.ceil(value / 200000) * 200000));
+  return { min, max };
+}
+
+function needsLawReview(now = new Date()) {
+  // Both jurisdictions use UTC+7, including at the year boundary.
+  return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10) > LAW_META.reviewDue;
+}
 
 // Thailand monthly payroll constants (2025-2026 statutory baseline).
 const TH_PAYROLL_CONSTANTS = Object.freeze({
@@ -1108,6 +1175,7 @@ function calculatePayroll(input = {}) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    LAW_META, needsLawReview, sliderBounds,
     TH_PAYROLL_CONSTANTS,
     computeAnnualTax,
     calculatePayroll
@@ -1130,7 +1198,7 @@ const DEFAULTS = Object.freeze({
   grossMonthly: 45000,
   pvdRate: 5,
   extraAllowances: 0,
-  ssoRule: 'standard15000'
+  ssoRule: 'proposed17500'
 });
 
 function loadState() {
@@ -1143,7 +1211,7 @@ function loadState() {
       grossMonthly: Number.isFinite(Number(parsed.grossMonthly)) ? Math.max(0, Math.min(2000000, Number(parsed.grossMonthly))) : DEFAULTS.grossMonthly,
       pvdRate: [0, 3, 5, 10, 15].includes(Number(parsed.pvdRate)) ? Number(parsed.pvdRate) : DEFAULTS.pvdRate,
       extraAllowances: Number.isFinite(Number(parsed.extraAllowances)) ? Math.max(0, Math.min(2000000, Number(parsed.extraAllowances))) : DEFAULTS.extraAllowances,
-      ssoRule: parsed.ssoRule === 'proposed17500' ? 'proposed17500' : 'standard15000'
+      ssoRule: parsed.ssoRule === 'standard15000' ? 'standard15000' : 'proposed17500'
     };
   } catch {
     return { ...DEFAULTS };
@@ -1211,7 +1279,22 @@ function fmtCompactBaht(n) {
   return '฿' + Math.round(n);
 }
 
+function updateLawNotice() {
+  const banner = el('lawWarning');
+  banner.hidden = !needsLawReview();
+  banner.textContent = currentLang() === 'en'
+    ? 'Review due. Check the latest official guidance before using these estimates.'
+    : 'ถึงเวลาทบทวนข้อมูล โปรดตรวจสอบประกาศล่าสุดของทางการก่อนใช้ผลคำนวณ';
+  for (const node of document.querySelectorAll('.law-source')) {
+    node.textContent = LAW_META.taxYear + ' · ' + LAW_META.authority;
+    node.title = LAW_META.officialUrl;
+  }
+}
+document.addEventListener('visibilitychange', updateLawNotice);
+window.addEventListener('pageshow', updateLawNotice);
+
 function translate() {
+  updateLawNotice();
   const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
@@ -1381,7 +1464,7 @@ function render() {
     .replace('{amt}', fmtBaht(Math.round(res.annualNet)))
     .replace('{taxPct}', (res.effectiveTaxRate * 100).toFixed(1));
 
-  el('ssoValue').textContent = fmtBaht(Math.round(res.ssoMonthly));
+  el('ssoValue').textContent = fmtBaht(Math.round(res.ssoMonthly)) + (state.ssoRule === 'standard15000' ? ' · 2025' : ' · 2026');
   el('pvdValue').textContent = fmtBaht(Math.round(res.pvdMonthly));
   el('taxValue').textContent = fmtBaht(Math.round(res.pnd1Monthly));
 
@@ -1396,7 +1479,11 @@ function render() {
   el('bdEmployerSso').textContent = fmtBaht(Math.round(res.employerSsoMonthly));
 
   if (document.activeElement !== el('gross')) el('gross').value = String(state.grossMonthly);
-  el('grossRange').value = String(Math.min(200000, Math.max(10000, state.grossMonthly)));
+  const slider = el('grossRange');
+  const bounds = sliderBounds(state.grossMonthly);
+  slider.min = String(bounds.min);
+  slider.max = String(Math.max(Number(slider.max), bounds.max));
+  slider.value = String(state.grossMonthly);
   if (document.activeElement !== el('allowances')) el('allowances').value = String(state.extraAllowances);
 
   for (const btn of document.querySelectorAll('[data-gross]')) {
@@ -1430,6 +1517,7 @@ for (const btn of document.querySelectorAll('[data-sso-rule]')) {
 
 el('grossDown').onclick = () => updateState({ grossMonthly: Math.max(0, state.grossMonthly - 1000) });
 el('grossUp').onclick = () => updateState({ grossMonthly: Math.min(2000000, state.grossMonthly + 1000) });
+el('gross').onblur = () => { el('gross').value = String(state.grossMonthly); };
 el('gross').oninput = () => {
   const v = Number(el('gross').value);
   if (Number.isFinite(v) && v >= 0) updateState({ grossMonthly: Math.min(2000000, Math.round(v)) });
@@ -1438,6 +1526,7 @@ el('grossRange').oninput = () => updateState({ grossMonthly: Number(el('grossRan
 
 el('allowDown').onclick = () => updateState({ extraAllowances: Math.max(0, state.extraAllowances - 10000) });
 el('allowUp').onclick = () => updateState({ extraAllowances: Math.min(2000000, state.extraAllowances + 10000) });
+el('allowances').onblur = () => { el('allowances').value = String(state.extraAllowances); };
 el('allowances').oninput = () => {
   const v = Number(el('allowances').value);
   if (Number.isFinite(v) && v >= 0) updateState({ extraAllowances: Math.min(2000000, Math.round(v)) });

@@ -53,3 +53,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs th-sso-salary
 - 日後轉正（移除 `Beta`）前，須依 `languages.md` 與 `PERSONA-QA.md` 補齊全 18 語系 UI 與 5 角色黑盒假人驗貨及實機 Safari / Chrome 安裝測試。
 
 - 2026-12-27 (v001): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## 2026-12-28 · v001 Beta · TH 首發前修繕（待獨立複驗與 GH 發布員）
+
+- 修正 gross 滑桿截斷與鍵盤步進。輸入 200000、201000、300000，左右鍵一次應只移動 1000 並回原值。 泰國 SSO 2026 年起預設採月薪基數上限 17,500、最高 875 泰銖。保留舊選項與已儲存選擇並標年。
+- 語言選單移至說明，修正手機安全區、欄寬與桌機配置。年度資料見 calc.js 的 LAW_META，依 UTC+7 判斷複查日期，到期顯示黃條並保留試算。
+- verify 與 regression 共 22 項通過，嚴格 lint 0 錯誤 0 警告，smoke 8/8。Edge 桌機 1280×800、手機 390×844 模擬與操作截圖評審 2.1 得 94/100，零 P0／P1。R203 見下。
+- R105、R110、R099、R053、R203 通過。點一次預設薪資即算，其他扣除額失焦與試算值同步。P2 說明內年度切換可再提示。
+- 保留原始 docs/REVIEW.md 作為早期設計紀錄。維持雙語 Beta、公開名稱 18 語，僅本機交付，待同一提交獨立通過後由 GH 發布員處理。
