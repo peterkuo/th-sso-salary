@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "th-sso-salary",
+  "defaultLang": "th",
+  "accent": "#1d4ed8",
+  "accentSoft": "#eff6ff",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "6486105958a65862ff4576db383479eaf025ff5994ebeec80ed02946a41afd85",
+    "site.js": "bcd579cff72ffd293c7ed922edfdeabe563c4f7fa71e42f48363d9d7be624d61",
+    "download.js": "bdc4a91b27f9c412076838ffb820ef1a9b19179bcfe619a6ae468d2c991ccfe0",
+    "style.css": "d37973aa5e5b84ffa92de4881ec22bcc2ba74427771ecc8b281f615beeef9d3f"
+  }
+}

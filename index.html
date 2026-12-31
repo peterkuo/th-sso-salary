@@ -1,227 +1,223 @@
 <!doctype html>
-<html data-region="TH" lang="en">
+<html lang="th" data-region="TH">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="TH Net Salary &amp; SSO Calc — Thailand monthly payroll calculator for Social Security Fund (SSO 5%, 875 THB cap), Provident Fund (PVD), and PND.1 monthly withholding tax.">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="description" content="Calculate Thailand 2026 Social Security (SSO Sec. 33: 5% on THB 1,650–17,500 wage base, max THB 875/mo, whole-Baht HALF_UP rounding), Provident Fund (PVD), and PND.1 monthly withholding tax offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="TH Net Salary &amp; SSO Calc">
-  <meta property="og:description" content="Calculate Thailand monthly net take-home pay, SSO (5% capped at ฿875), PVD, and PND.1 withholding offline.">
-  <title>TH Net Salary &amp; SSO Calc</title>
+  <meta property="og:title" content="Thailand Net Salary &amp; SSO Calculator (2026)">
+  <meta property="og:description" content="Offline calculator for Thailand 2026 SSO Section 33 (THB 17,500 cap / THB 875 max, THB 1,650 floor / THB 83 min), PVD, and PND.1 withholding.">
+  <title>คำนวณเงินเดือนสุทธิและประกันสังคม (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">ข้ามไปยังเครื่องคำนวณ</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">TH Net Salary &amp; SSO</strong>
-          <span class="region-badge" data-text="regionBadge">TH Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M9 6v12M13 6v12M8 8h5.5a2.5 2.5 0 0 1 0 5H8m0 0h6a2.5 2.5 0 0 1 0 5H8" fill="none"></path>
+          </svg>
+          <strong data-text="appName">เงินเดือนสุทธิและ ปกส. 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">ปกส. ม.33 ปี 2569 · เพดาน ฿17,500 (สูงสุด ฿875) · ขั้นต่ำ ฿1,650 (฿83) · ภ.ง.ด.1</span>
       </div>
       <div class="top-actions">
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">ภาษา</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="th" selected>ไทย</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="th-sso-salary-offline.html" data-text="offlineSave" data-title="offlineTitle">เวอร์ชันออฟไลน์</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">เกี่ยวกับ</button>
       </div>
     </header>
-    <p id="lawWarning" role="status" hidden></p>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Monthly net take-home</span>
-        <span id="netRatioPill" class="ratio-pill num">Take-home 0%</span>
-      </div>
-      <div class="hero-metric">
-        <output id="netPayValue" dir="ltr">฿0</output>
-        <span class="unit-label" data-text="perMonthUnit">/ mo</span>
-      </div>
-      <div id="annualNetSub" class="sub-metric num"></div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">ปกส. 2026 (ม.33): อัตรา 5% ฐาน ฿1,650–฿17,500 (฿83–฿875/เดือน ปัดเศษเต็มบาท) · ภ.ง.ด.1 (0%–35%)</span>
+    </div>
 
-      <div class="stack-bar" aria-hidden="true">
-        <span id="segNet" class="seg-net"></span>
-        <span id="segSso" class="seg-sso"></span>
-        <span id="segPvd" class="seg-pvd"></span>
-        <span id="segTax" class="seg-tax"></span>
-      </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-      <div class="deduct-grid">
-        <div class="deduct-cell">
-          <span class="dot-label"><i class="dot dot-sso"></i><span data-text="deductSsoLabel">SSO (5%)</span></span>
-          <strong id="ssoValue" class="num" dir="ltr">฿0</strong>
-        </div>
-        <div class="deduct-cell">
-          <span class="dot-label"><i class="dot dot-pvd"></i><span data-text="deductPvdLabel">PVD</span></span>
-          <strong id="pvdValue" class="num" dir="ltr">฿0</strong>
-        </div>
-        <div class="deduct-cell">
-          <span class="dot-label"><i class="dot dot-tax"></i><span data-text="deductTaxLabel">PND.1 (WHT)</span></span>
-          <strong id="taxValue" class="num" dir="ltr">฿0</strong>
-        </div>
-      </div>
+    <section class="mobile-summary-strip" aria-label="Payroll Summary">
+      <div class="ms-item"><span data-text="msNet">รับสุทธิ/เดือน</span><strong id="msNetVal">฿19,125</strong></div>
+      <div class="ms-item"><span data-text="msSso">ปกส. 5%</span><strong id="msSsoVal">฿875</strong></div>
+      <div class="ms-item"><span data-text="msTax">ภ.ง.ด.1/เดือน</span><strong id="msTaxVal">฿0</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <label for="gross" class="label" data-text="grossLabel">Monthly gross salary (THB)</label>
-        <div class="preset-row" role="group" aria-label="Salary presets">
-          <button type="button" class="pill-sm" data-gross="15000">15k</button>
-          <button type="button" class="pill-sm" data-gross="25000">25k</button>
-          <button type="button" class="pill-sm" data-gross="35000">35k</button>
-          <button type="button" class="pill-sm" data-gross="50000">50k</button>
-          <button type="button" class="pill-sm" data-gross="80000">80k</button>
-          <button type="button" class="pill-sm" data-gross="120000">120k</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">เงินเดือน ประกันสังคม และภาษี (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">รีเซ็ต</button>
         </div>
-        <div class="stepper">
-          <button id="grossDown" type="button" aria-label="-1,000">−1k</button>
-          <input size="1" id="gross" type="number" inputmode="numeric" min="0" max="2000000" step="1" value="45000">
-          <button id="grossUp" type="button" aria-label="+1,000">+1k</button>
-        </div>
-        <input size="1" id="grossRange" type="range" min="0" max="200000" step="1000" value="45000" aria-label="Monthly gross salary slider">
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="pvdLabel">Provident Fund (PVD employee rate)</span>
-        <div class="pvd-row" role="group">
-          <button type="button" class="seg-btn" data-pvd="0">0%</button>
-          <button type="button" class="seg-btn" data-pvd="3">3%</button>
-          <button type="button" class="seg-btn" data-pvd="5">5%</button>
-          <button type="button" class="seg-btn" data-pvd="10">10%</button>
-          <button type="button" class="seg-btn" data-pvd="15">15%</button>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="floor1000" data-text="presetFloor">ขั้นต่ำ ฿1k</button>
+          <button type="button" class="chip" data-preset="cap17500" data-text="presetCap2026">เพดาน ฿17.5k</button>
+          <button type="button" class="chip" data-preset="mid50kPvd" data-text="presetMid50k">฿50k · PVD 5%</button>
+          <button type="button" class="chip" data-preset="high120k" data-text="presetHigh120k">฿120k + โบนัส</button>
         </div>
-      </div>
 
-      <div class="field">
-        <label for="allowances" class="label" data-text="allowLabel">Extra annual tax allowances (THB)</label>
-        <div class="stepper">
-          <button id="allowDown" type="button" aria-label="-10,000">−10k</button>
-          <input size="1" id="allowances" type="number" inputmode="numeric" min="0" max="2000000" step="1" value="0">
-          <button id="allowUp" type="button" aria-label="+10,000">+10k</button>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="monthlySalaryThb" data-text="lblSalary">เงินเดือนก่อนหัก (บาท/เดือน)</label>
+            <input id="monthlySalaryThb" name="monthlySalaryThb" type="text" inputmode="numeric" autocomplete="off" value="20000">
+            <small class="hint" data-text="hintSalary">จำนวนเต็มบาท 0–2,000,000 ไม่ใส่จุลภาค ฐาน ปกส. 2026 อยู่ที่ ฿1,650–฿17,500</small>
+          </div>
+          <div class="field">
+            <label for="pvdRatePct" data-text="lblPvd">กองทุนสำรองเลี้ยงชีพ PVD (%)</label>
+            <input id="pvdRatePct" name="pvdRatePct" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintPvd">อัตราลูกจ้าง 0–15% ลดหย่อนได้สูงสุด 15% ของรายได้และไม่เกิน ฿500,000/ปี</small>
+          </div>
+          <div class="field">
+            <label for="extraAllowancesThb" data-text="lblAllowances">ค่าลดหย่อนเพิ่มเติม/ปี (บาท)</label>
+            <input id="extraAllowancesThb" name="extraAllowancesThb" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintAllowances">ระบบหักค่าใช้จ่าย 50% (สูงสุด ฿100k), ส่วนตัว ฿60k, ปกส. และ PVD ให้อัตโนมัติ</small>
+          </div>
+          <div class="field">
+            <label for="annualBonusThb" data-text="lblBonus">โบนัสรายปี (บาท)</label>
+            <input id="annualBonusThb" name="annualBonusThb" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintBonus">โบนัสรายปี (0–10,000,000 บาท) นำไปคำนวณภาษีเงินได้ ภ.ง.ด.1 ประจำปี</small>
+          </div>
+          <div class="field field-wide">
+            <label for="ssoCapRule" data-text="lblSsoRule">เพดานค่าจ้างประกันสังคม (ม.33)</label>
+            <select id="ssoCapRule" name="ssoCapRule">
+              <option value="cap2026" data-text="optCap2026" selected>2026 ฿17,500 (สูงสุด ฿875)</option>
+              <option value="cap2025" data-text="optCap2025">2025 ฿15,000 (สูงสุด ฿750)</option>
+            </select>
+            <small class="hint" data-text="hintSsoRule">ระยะที่ 1 (2026–2028) เพดานค่าจ้าง ฿17,500 (฿875/เดือน) หรือเทียบเพดานเดิมปี 2025 ที่ ฿15,000</small>
+          </div>
         </div>
-        <small class="muted" data-text="allowHint"></small>
-      </div>
-    </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">PND.1 Progressive Tax Brackets</h2>
-        <span id="chartSub" class="muted num"></span>
-      </div>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">บันทึกค่าในเบราว์เซอร์นี้</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">ล้างข้อมูลที่บันทึก</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">ยืนยันการล้าง?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">ยกเลิก</button>
+          </div>
+        </div>
+      </section>
 
-      <div class="svg-wrap">
-        <svg id="taxSvg" viewBox="0 0 640 184" role="img" aria-label="Thailand PND.1 progressive tax brackets"></svg>
-      </div>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">ผลการคำนวณ ปกส. และเงินเดือนสุทธิ</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">คัดลอก</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">ส่งออก CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">แชร์</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">พิมพ์ A4</button>
+          </div>
+        </div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdAnnualGross">Annual gross</span>
-          <strong id="bdAnnualGross" class="num" dir="ltr">฿0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdTaxable">Net taxable</span>
-          <strong id="bdTaxable" class="num" dir="ltr">฿0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdMarginal">Marginal rate</span>
-          <strong id="bdMarginal" class="num" dir="ltr">0%</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdEmployerSso">Employer SSO</span>
-          <strong id="bdEmployerSso" class="num" dir="ltr">฿0</strong>
-        </div>
-      </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
-      <small class="law-source"></small>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiNet">เงินเดือนรับสุทธิ/เดือน</span>
+            <strong id="kpiNetVal" class="kpi-value">฿19,125</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiSso">ปกส. ลูกจ้าง (5%)</span>
+            <strong id="kpiSsoVal" class="kpi-value">฿875</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTax">ภาษี ภ.ง.ด.1/เดือน</span>
+            <strong id="kpiTaxVal" class="kpi-value">฿0</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAnnualNet">รับสุทธิต่อปี (ประมาณ)</span>
+            <strong id="kpiAnnualNetVal" class="kpi-value">฿229,500</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">รายละเอียด ปกส. ม.33 และภาษี ภ.ง.ด.1 (2026)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowSsoCap">เพดานค่าจ้าง ปกส.</dt><dd id="rowSsoCapVal">—</dd></div>
+            <div><dt data-text="rowInsurableWage">ฐานค่าจ้างคำนวณ ปกส.</dt><dd id="rowInsurableWageVal">—</dd></div>
+            <div><dt data-text="rowEmpSso">สมทบ ปกส. ลูกจ้าง (5%)</dt><dd id="rowEmpSsoVal">—</dd></div>
+            <div><dt data-text="rowEmprSso">สมทบ ปกส. นายจ้าง (5%)</dt><dd id="rowEmprSsoVal">—</dd></div>
+            <div><dt data-text="rowPvd">กองทุนสำรองเลี้ยงชีพ (รายเดือน)</dt><dd id="rowPvdVal">—</dd></div>
+            <div><dt data-text="rowPnd1">ภาษีหัก ณ ที่จ่าย ภ.ง.ด.1/เดือน</dt><dd id="rowPnd1Val">—</dd></div>
+            <div><dt data-text="rowTotalDed">รวมรายการหักรายเดือน</dt><dd id="rowTotalDedVal">—</dd></div>
+            <div><dt data-text="rowNetMonth">เงินเดือนรับสุทธิรายเดือน</dt><dd id="rowNetMonthVal">—</dd></div>
+            <div><dt data-text="rowAnnualGross">รายได้พึงประเมินรวมต่อปี</dt><dd id="rowAnnualGrossVal">—</dd></div>
+            <div><dt data-text="rowExpenseDed">หักค่าใช้จ่าย 50% (สูงสุด ฿100k)</dt><dd id="rowExpenseDedVal">—</dd></div>
+            <div><dt data-text="rowPersonalAllow">ค่าลดหย่อนส่วนตัว</dt><dd id="rowPersonalAllowVal">—</dd></div>
+            <div><dt data-text="rowAnnualSso">ค่าลดหย่อน ปกส. ต่อปี</dt><dd id="rowAnnualSsoVal">—</dd></div>
+            <div><dt data-text="rowPvdDed">ค่าลดหย่อน PVD ต่อปี</dt><dd id="rowPvdDedVal">—</dd></div>
+            <div><dt data-text="rowTaxable">เงินได้สุทธิเพื่อคำนวณภาษี</dt><dd id="rowTaxableVal">—</dd></div>
+            <div><dt data-text="rowAnnualPit">ภาษีเงินได้ประจำปี (อัตราขั้นสูงสุด)</dt><dd id="rowAnnualPitVal">—</dd></div>
+            <div><dt data-text="rowAnnualNet">รายได้สุทธิคงเหลือต่อปี</dt><dd id="rowAnnualNetVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">คัดลอกอัตโนมัติถูกบล็อก — เลือกและคัดลอกข้อความด้านล่าง:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">ปิด</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">ฐานกฎหมายปี 2026 และขอบเขตการคำนวณ</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.sso.go.th/" target="_blank" rel="noopener noreferrer">Social Security Office Thailand (SSO) — Section 33 5% Rate &amp; 2026 THB 17,500 Wage Cap (Max THB 875/mo)</a></li>
+        <li><a href="https://www.mol.go.th/" target="_blank" rel="noopener noreferrer">Ministry of Labour Thailand (MOL) — Phased SSO Wage Ceiling Regulation (2026–2028: THB 17,500)</a></li>
+        <li><a href="https://www.rd.go.th/" target="_blank" rel="noopener noreferrer">Revenue Department of Thailand (RD) — Personal Income Tax (PND.1) 0%–35% Progressive Rates &amp; Allowances</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Tax Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-    <select id="language" aria-label="Language"></select>
-
-    <button id="share" type="button" class="share-btn">
-      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
-      <span data-text="share">Share</span>
-    </button>
-
-    <section class="help-section">
-      <h3 data-text="ssoRuleHeading">SSO Wage Base Cap Rule</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-sso-rule="standard15000" data-text="ssoRuleStandard">2025 ฿15,000 cap (Max ฿750/mo)</button>
-        <button type="button" class="rule-btn" data-sso-rule="proposed17500" data-text="ssoRuleProposed">2026 ฿17,500 cap (Max ฿875/mo)</button>
-      </div>
-      <p data-text="ssoRuleNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-      <small class="law-source"></small>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">เกี่ยวกับ</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">ปิด</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>th-sso-2026</code> · <span id="activeVersion">v002</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="th-sso-salary.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">อัปเดตอัตโนมัติเมื่อออนไลน์</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">ตรวจสอบอัปเดต</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=th-sso-salary&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

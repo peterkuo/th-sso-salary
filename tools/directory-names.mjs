@@ -8,10 +8,11 @@ const scripts = {
 };
 const normalize = text => text.normalize('NFKC').trim().toLowerCase();
 
-const localNames = new Set(['de:Timer', 'it:Timer']);
+// Reviewed loanwords may be spelled exactly like the English display name.
+const localNames = new Set(['de:Timer','it:Timer']);
 function isProjectId(text, code, project) {
   if (normalize(text) !== normalize(project)) return false;
-  return !((code === 'en' || localNames.has(code + ':' + text.trim())) && /^[a-z]+$/.test(project) &&
+  return !((code === 'en' || localNames.has(code+':'+text.trim())) && /^[a-z]+$/.test(project) &&
     text.trim() === project[0].toUpperCase() + project.slice(1));
 }
 
@@ -20,20 +21,20 @@ export function validateDirectoryNames(labels, project = 'th-sso-salary') {
   if (!labels || typeof labels !== 'object' || Array.isArray(labels))
     throw Error('Expected a locale map in tools/directory-names.json');
   for (const code of Object.keys(labels)) {
-    if (!codes.includes(code)) problems.push(code + ' (unexpected locale)');
+    if (!codes.includes(code)) problems.push(code+' (unexpected locale)');
   }
   for (const code of codes) {
     const text = labels[code];
     if (typeof text !== 'string' || !text.trim()) {
-      problems.push(code + ' (missing)');
+      problems.push(code+' (missing)');
     } else if (text.length > 100 || /[\x00-\x1f<>|\[\]]|localhost|127\.0\.0\.1|192\.168\.|https?:|[\\/]/i.test(text)) {
-      problems.push(code + ' (invalid text)');
+      problems.push(code+' (invalid text)');
     } else if (isProjectId(text, code, project) || /^__\w+__$/.test(text.trim())) {
-      problems.push(code + ' (project ID or placeholder)');
+      problems.push(code+' (project ID or placeholder)');
     } else if (scripts[code] && !scripts[code].test(text)) {
-      problems.push(code + ' (add a local-language description)');
+      problems.push(code+' (add a local-language description)');
     }
   }
   if (problems.length)
-    throw Error('Check public labels in tools/directory-names.json: ' + problems.join(', '));
+    throw Error('Check public labels in tools/directory-names.json: '+problems.join(', '));
 }

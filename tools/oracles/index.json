@@ -1,0 +1,1244 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "th-sso-salary",
+  "r230Probes": {
+    "amount": {
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "20,000",
+        null
+      ],
+      "min": "0",
+      "max": "2000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "1650",
+          1650
+        ],
+        [
+          "17500",
+          17500
+        ],
+        [
+          "50000",
+          50000
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "17500.5",
+          null
+        ]
+      ],
+      "basis": "TH-THB-SALARY: Strict non-negative whole-Baht monthly salary parser (0..2000000, 0 decimal places, ungrouped, unsigned)"
+    },
+    "fields": {
+      "monthlySalaryField": {
+        "field": "monthlySalaryThb",
+        "outputId": "employeeSsoThb",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "10000",
+          500
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "2000001",
+            null
+          ],
+          [
+            "20,000",
+            null
+          ],
+          [
+            "17500.5",
+            null
+          ]
+        ],
+        "basis": "Monthly gross salary in whole THB (0..2,000,000, ungrouped)"
+      },
+      "ssoCapRuleField": {
+        "field": "ssoCapRule",
+        "outputId": "employeeSsoThb",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "cap2025",
+          750
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "standard15000",
+            null
+          ],
+          [
+            "2026",
+            null
+          ]
+        ],
+        "basis": "SSO wage ceiling rule enum (cap2026 = THB 17,500 default; cap2025 = THB 15,000 legacy comparison)"
+      },
+      "pvdRateField": {
+        "field": "pvdRatePct",
+        "outputId": "monthlyPvdThb",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "5",
+          1000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "16",
+            null
+          ],
+          [
+            "5.5",
+            null
+          ]
+        ],
+        "basis": "Employee Provident Fund (PVD) rate integer 0..15%"
+      },
+      "extraAllowancesField": {
+        "field": "extraAllowancesThb",
+        "outputId": "totalDeductionsThb",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "60000",
+          230500
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-100",
+            null
+          ],
+          [
+            "2000001",
+            null
+          ],
+          [
+            "60,000",
+            null
+          ]
+        ],
+        "basis": "Extra annual tax allowances in whole THB (0..2,000,000, ungrouped)"
+      },
+      "annualBonusField": {
+        "field": "annualBonusThb",
+        "outputId": "annualGrossThb",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "50000",
+          290000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "10000001",
+            null
+          ],
+          [
+            "50,000",
+            null
+          ]
+        ],
+        "basis": "Annual bonus in whole THB (0..10,000,000, ungrouped)"
+      }
+    },
+    "boundaries": {
+      "ssoWageFloorCliff": {
+        "field": "monthlySalaryThb",
+        "outputId": "insurableWageThb",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "1649",
+          1650
+        ],
+        "at": [
+          "1650",
+          1650
+        ],
+        "after": [
+          "1651",
+          1651
+        ],
+        "basis": "SSO Section 33 THB 1,650 wage floor: positive salaries < 1,650 clamp up to 1,650 (THB 83/mo); >= 1,650 use actual salary"
+      },
+      "ssoWageCap2026Cliff": {
+        "field": "monthlySalaryThb",
+        "outputId": "insurableWageThb",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "17499",
+          17499
+        ],
+        "at": [
+          "17500",
+          17500
+        ],
+        "after": [
+          "17501",
+          17500
+        ],
+        "basis": "SSO 2026 Phase 1 THB 17,500 wage ceiling: salaries > 17,500 cap at 17,500 (THB 875/mo max)"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "20000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "ssoCapThb": 17500,
+        "insurableWageThb": 17500,
+        "isSsoFloored": false,
+        "isSsoCapped": true,
+        "employeeSsoThb": 875,
+        "employerSsoThb": 875,
+        "monthlyPvdThb": 0,
+        "annualGrossThb": 240000,
+        "expenseDeductionThb": 100000,
+        "personalAllowanceThb": 60000,
+        "annualEmployeeSsoThb": 10500,
+        "totalDeductionsThb": 170500,
+        "netTaxableIncomeThb": 69500,
+        "annualPitThb": 0,
+        "marginalTaxRateBps": 0,
+        "monthlyPnd1Thb": 0,
+        "totalMonthlyDeductionsThb": 875,
+        "monthlyNetTakeHomeThb": 19125,
+        "annualNetTakeHomeThb": 229500
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "Default: THB 20,000 salary, 2026 THB 17,500 cap, 0% PVD — 20k > 17.5k cap -> SSO 875/mo (10,500/yr); taxable 69,500 <= 150k -> 0 PIT; net 19,125/mo"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "10000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 10000,
+        "isSsoFloored": false,
+        "isSsoCapped": false,
+        "employeeSsoThb": 500,
+        "employerSsoThb": 500,
+        "annualEmployeeSsoThb": 6000,
+        "expenseDeductionThb": 60000,
+        "netTaxableIncomeThb": 0,
+        "annualPitThb": 0,
+        "monthlyPnd1Thb": 0,
+        "monthlyNetTakeHomeThb": 9500,
+        "annualNetTakeHomeThb": 114000
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Salary THB 10,000 -> 5% = THB 500 — 10,000 * 5% = 500 employee / 500 employer; net 9,500/mo"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "15000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 15000,
+        "isSsoFloored": false,
+        "isSsoCapped": false,
+        "employeeSsoThb": 750,
+        "employerSsoThb": 750,
+        "annualEmployeeSsoThb": 9000,
+        "expenseDeductionThb": 90000,
+        "netTaxableIncomeThb": 21000,
+        "annualPitThb": 0,
+        "monthlyNetTakeHomeThb": 14250,
+        "annualNetTakeHomeThb": 171000
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Salary THB 15,000 -> 5% = THB 750 — 15,000 * 5% = 750 employee / 750 employer; taxable 21k -> 0 PIT; net 14,250/mo"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "17500",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "ssoCapThb": 17500,
+        "insurableWageThb": 17500,
+        "isSsoFloored": false,
+        "isSsoCapped": false,
+        "employeeSsoThb": 875,
+        "employerSsoThb": 875,
+        "annualEmployeeSsoThb": 10500,
+        "netTaxableIncomeThb": 39500,
+        "annualPitThb": 0,
+        "monthlyNetTakeHomeThb": 16625,
+        "annualNetTakeHomeThb": 199500
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Exact 2026 cap THB 17,500 -> 5% = THB 875 — 17,500 * 5% = 875 exact 2026 cap (not exceeded); net 16,625/mo"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "30000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 17500,
+        "isSsoCapped": true,
+        "employeeSsoThb": 875,
+        "employerSsoThb": 875,
+        "annualGrossThb": 360000,
+        "totalDeductionsThb": 170500,
+        "netTaxableIncomeThb": 189500,
+        "annualPitThb": 1975,
+        "marginalTaxRateBps": 500,
+        "monthlyPnd1Thb": 165,
+        "totalMonthlyDeductionsThb": 1040,
+        "monthlyNetTakeHomeThb": 28960,
+        "annualNetTakeHomeThb": 347525
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: Salary THB 30,000 > 17,500 -> capped at THB 875 — Capped at 17,500 -> 875 SSO; taxable 189,500 -> 39,500*5%=1,975 PIT -> 165/mo; net 28,960"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "1000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 1650,
+        "isSsoFloored": true,
+        "isSsoCapped": false,
+        "employeeSsoThb": 83,
+        "employerSsoThb": 83,
+        "annualEmployeeSsoThb": 996,
+        "netTaxableIncomeThb": 0,
+        "annualPitThb": 0,
+        "monthlyNetTakeHomeThb": 917,
+        "annualNetTakeHomeThb": 11004
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Salary THB 1,000 < 1,650 floor -> THB 83 HALF_UP — Floored at 1,650 -> 1,650*5%=82.5 -> HALF_UP 83 THB employee/employer; net 917"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "1649",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 1650,
+        "isSsoFloored": true,
+        "employeeSsoThb": 83,
+        "employerSsoThb": 83,
+        "monthlyNetTakeHomeThb": 1566
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "CLIFF: Floor - 1 (THB 1,649 -> floored at 1,650 -> THB 83) — 1,649 < 1,650 floor -> insurable 1,650 -> 83 THB"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "1650",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 1650,
+        "isSsoFloored": false,
+        "employeeSsoThb": 83,
+        "employerSsoThb": 83,
+        "monthlyNetTakeHomeThb": 1567
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "CLIFF: Exact floor (THB 1,650 -> not floored -> THB 83 HALF_UP) — Exact 1,650 -> 82.5 -> HALF_UP 83 THB"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "1651",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 1651,
+        "isSsoFloored": false,
+        "employeeSsoThb": 83,
+        "employerSsoThb": 83,
+        "monthlyNetTakeHomeThb": 1568
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "CLIFF: Floor + 1 (THB 1,651 -> 82.55 -> THB 83 HALF_UP) — 1,651 * 5% = 82.55 -> HALF_UP 83 THB"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "1670",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 1670,
+        "employeeSsoThb": 84,
+        "employerSsoThb": 84,
+        "monthlyNetTakeHomeThb": 1586
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "HALF_UP tie: THB 1,670 -> 83.5 -> THB 84 — 1,670 * 5% = 83.5 -> HALF_UP rounds up to 84 THB"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "1669",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 1669,
+        "employeeSsoThb": 83,
+        "employerSsoThb": 83,
+        "monthlyNetTakeHomeThb": 1586
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "HALF_UP below half: THB 1,669 -> 83.45 -> THB 83 — 1,669 * 5% = 83.45 -> HALF_UP rounds down to 83 THB"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "17499",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 17499,
+        "isSsoCapped": false,
+        "employeeSsoThb": 875,
+        "employerSsoThb": 875,
+        "monthlyNetTakeHomeThb": 16624
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "CLIFF: 2026 cap - 1 (THB 17,499 -> 874.95 -> THB 875) — 17,499 * 5% = 874.95 -> HALF_UP 875 THB (uncapped)"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "17501",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 17500,
+        "isSsoCapped": true,
+        "employeeSsoThb": 875,
+        "employerSsoThb": 875,
+        "monthlyNetTakeHomeThb": 16626
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "CLIFF: 2026 cap + 1 (THB 17,501 -> capped at 17,500 -> THB 875) — 17,501 > 17,500 -> capped at 17,500 -> 875 THB"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "20000",
+        "ssoCapRule": "cap2025",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "ssoCapThb": 15000,
+        "insurableWageThb": 15000,
+        "isSsoCapped": true,
+        "employeeSsoThb": 750,
+        "employerSsoThb": 750,
+        "annualEmployeeSsoThb": 9000,
+        "netTaxableIncomeThb": 71000,
+        "annualPitThb": 0,
+        "monthlyNetTakeHomeThb": 19250
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "Legacy 2025 cap comparison: THB 20,000 with cap2025 -> THB 750 — Legacy 2025 cap 15,000 -> 750/mo (9,000/yr); net 19,250"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "15000",
+        "ssoCapRule": "cap2025",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "ssoCapThb": 15000,
+        "insurableWageThb": 15000,
+        "isSsoCapped": false,
+        "employeeSsoThb": 750,
+        "employerSsoThb": 750,
+        "monthlyNetTakeHomeThb": 14250
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "Legacy 2025 exact cap: THB 15,000 with cap2025 -> THB 750 (not exceeded) — Exact 15,000 cap -> 750/mo, isSsoCapped=false"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "15001",
+        "ssoCapRule": "cap2025",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "ssoCapThb": 15000,
+        "insurableWageThb": 15000,
+        "isSsoCapped": true,
+        "employeeSsoThb": 750,
+        "monthlyNetTakeHomeThb": 14251
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "Legacy 2025 cap + 1: THB 15,001 with cap2025 -> capped at 15,000 -> THB 750 — 15,001 > 15,000 legacy cap -> 750/mo, isSsoCapped=true"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "1000",
+        "ssoCapRule": "cap2025",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "ssoCapThb": 15000,
+        "insurableWageThb": 1650,
+        "isSsoFloored": true,
+        "employeeSsoThb": 83,
+        "employerSsoThb": 83
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "Legacy 2025 floor: THB 1,000 with cap2025 -> floored at 1,650 -> THB 83 — Floor 1,650 applies equally -> 83 THB"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "0",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 0,
+        "isSsoFloored": false,
+        "isSsoCapped": false,
+        "employeeSsoThb": 0,
+        "employerSsoThb": 0,
+        "annualGrossThb": 0,
+        "personalAllowanceThb": 0,
+        "annualPitThb": 0,
+        "monthlyPnd1Thb": 0,
+        "monthlyNetTakeHomeThb": 0,
+        "annualNetTakeHomeThb": 0
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "ZERO BOUNDARY: THB 0 salary -> all zero — Zero salary yields zero SSO, zero allowances, zero tax, zero net"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "50",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 1650,
+        "isSsoFloored": true,
+        "employeeSsoThb": 83,
+        "monthlyNetTakeHomeThb": 0,
+        "annualNetTakeHomeThb": 0
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "Tiny salary THB 50 < THB 83 floor SSO -> net floored at 0 — 50 - 83 < 0 -> net take-home floors at 0 THB"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "50000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "5",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "employeeSsoThb": 875,
+        "monthlyPvdThb": 2500,
+        "annualGrossThb": 600000,
+        "pvdDeductibleThb": 30000,
+        "totalDeductionsThb": 200500,
+        "netTaxableIncomeThb": 399500,
+        "annualPitThb": 17450,
+        "marginalTaxRateBps": 1000,
+        "monthlyPnd1Thb": 1454,
+        "totalMonthlyDeductionsThb": 4829,
+        "monthlyNetTakeHomeThb": 45171,
+        "annualNetTakeHomeThb": 542050
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "Mid-career THB 50,000 + 5% PVD (2026 cap, 10% PIT bracket) — Taxable 399,500: 7,500 + 99,500*10%=17,450/yr -> 1,454/mo; net 45,171/mo"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "50000",
+        "ssoCapRule": "cap2025",
+        "pvdRatePct": "5",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "employeeSsoThb": 750,
+        "annualEmployeeSsoThb": 9000,
+        "netTaxableIncomeThb": 401000,
+        "annualPitThb": 17600,
+        "monthlyPnd1Thb": 1467,
+        "totalMonthlyDeductionsThb": 4717,
+        "monthlyNetTakeHomeThb": 45283,
+        "annualNetTakeHomeThb": 543400
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "Mid-career THB 50,000 + 5% PVD (legacy 2025 cap comparison) — 2025 SSO 750 -> taxable 401,000 -> PIT 17,600/yr -> 1,467/mo; net 45,283"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "25000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "employeeSsoThb": 875,
+        "annualGrossThb": 300000,
+        "netTaxableIncomeThb": 129500,
+        "annualPitThb": 0,
+        "marginalTaxRateBps": 0,
+        "monthlyPnd1Thb": 0,
+        "monthlyNetTakeHomeThb": 24125
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "PIT 0% bracket: THB 25,000, 0% PVD -> taxable 129,500 -> 0 PIT — 300k - 170.5k = 129,500 <= 150k exempt threshold -> 0 PIT"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "75000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "5",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "employeeSsoThb": 875,
+        "monthlyPvdThb": 3750,
+        "pvdDeductibleThb": 45000,
+        "netTaxableIncomeThb": 684500,
+        "annualPitThb": 55175,
+        "marginalTaxRateBps": 1500,
+        "monthlyPnd1Thb": 4598,
+        "totalMonthlyDeductionsThb": 9223,
+        "monthlyNetTakeHomeThb": 65777
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "PIT 15% bracket: THB 75,000 + 5% PVD — Taxable 684,500 -> 27,500 + 184,500*15%(27,675) = 55,175/yr -> 4,598/mo"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "100000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "5",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "employeeSsoThb": 875,
+        "monthlyPvdThb": 5000,
+        "pvdDeductibleThb": 60000,
+        "netTaxableIncomeThb": 969500,
+        "annualPitThb": 108900,
+        "marginalTaxRateBps": 2000,
+        "monthlyPnd1Thb": 9075,
+        "totalMonthlyDeductionsThb": 14950,
+        "monthlyNetTakeHomeThb": 85050
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "PIT 20% bracket: THB 100,000 + 5% PVD — Taxable 969,500 -> 65,000 + 219,500*20%(43,900) = 108,900/yr -> 9,075/mo"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "120000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "5",
+        "extraAllowancesThb": "60000",
+        "annualBonusThb": "120000"
+      },
+      "expected": {
+        "employeeSsoThb": 875,
+        "monthlyPvdThb": 6000,
+        "annualGrossThb": 1560000,
+        "totalDeductionsThb": 302500,
+        "netTaxableIncomeThb": 1257500,
+        "annualPitThb": 179375,
+        "marginalTaxRateBps": 2500,
+        "monthlyPnd1Thb": 14948,
+        "totalMonthlyDeductionsThb": 21823,
+        "monthlyNetTakeHomeThb": 98177,
+        "annualNetTakeHomeThb": 1298125
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "PIT 25% bracket + extra allowances + bonus: THB 120k, 5% PVD, 60k allow, 120k bonus — Taxable 1,257,500 -> 115,000 + 257,500*25%(64,375) = 179,375/yr -> 14,948/mo"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "400000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "15",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "employeeSsoThb": 875,
+        "monthlyPvdThb": 60000,
+        "pvdDeductibleThb": 500000,
+        "totalDeductionsThb": 670500,
+        "netTaxableIncomeThb": 4129500,
+        "annualPitThb": 1003850,
+        "marginalTaxRateBps": 3000,
+        "monthlyPnd1Thb": 83654,
+        "totalMonthlyDeductionsThb": 144529,
+        "monthlyNetTakeHomeThb": 255471,
+        "annualNetTakeHomeThb": 3065650
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "PIT 30% bracket + PVD 500k cap: THB 400,000 + 15% PVD — Annual PVD 720k capped at 500k deductible; taxable 4,129,500 -> PIT 1,003,850/yr"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "600000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "employeeSsoThb": 875,
+        "annualGrossThb": 7200000,
+        "netTaxableIncomeThb": 7029500,
+        "annualPitThb": 1975325,
+        "marginalTaxRateBps": 3500,
+        "monthlyPnd1Thb": 164610,
+        "monthlyNetTakeHomeThb": 434515
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "PIT 35% top bracket: THB 600,000, 0% PVD — Taxable 7,029,500 -> 1,265,000 + 2,029,500*35%(710,325) = 1,975,325/yr -> 164,610/mo"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "50000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "400000",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "totalDeductionsThb": 570500,
+        "netTaxableIncomeThb": 29500,
+        "annualPitThb": 0,
+        "monthlyPnd1Thb": 0,
+        "monthlyNetTakeHomeThb": 49125
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "Extra allowances eliminate PIT: THB 50,000 + 400,000 extra allowances — 600k - 570.5k = 29,500 <= 150k -> 0 PIT; net 49,125/mo"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "25005",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "3",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "employeeSsoThb": 875,
+        "monthlyPvdThb": 750,
+        "pvdDeductibleThb": 9000,
+        "netTaxableIncomeThb": 120560,
+        "annualPitThb": 0,
+        "monthlyNetTakeHomeThb": 23380
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "PVD HALF_UP down: THB 25,005 at 3% PVD -> 750.15 -> THB 750 — 25,005 * 3% = 750.15 -> 750 THB; net 23,380/mo"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "15050",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "3",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 15050,
+        "employeeSsoThb": 753,
+        "employerSsoThb": 753,
+        "monthlyPvdThb": 452,
+        "monthlyNetTakeHomeThb": 13845
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "Double HALF_UP tie: THB 15,050 at 3% PVD (451.5->452) & 5% SSO (752.5->753) — 15,050*5%=752.5->753 SSO; 15,050*3%=451.5->452 PVD; net 13,845"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "2000000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "insurableWageThb": 17500,
+        "employeeSsoThb": 875,
+        "annualGrossThb": 24000000,
+        "netTaxableIncomeThb": 23829500,
+        "annualPitThb": 7855325,
+        "marginalTaxRateBps": 3500,
+        "monthlyPnd1Thb": 654610,
+        "monthlyNetTakeHomeThb": 1344515
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "MAX BOUNDARY: THB 2,000,000 monthly salary, 0% PVD — Max salary boundary: 1,265,000 + 18,829,500*35% = 7,855,325/yr -> 654,610/mo"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "20000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "150000"
+      },
+      "expected": {
+        "annualGrossThb": 390000,
+        "netTaxableIncomeThb": 219500,
+        "annualPitThb": 3475,
+        "marginalTaxRateBps": 500,
+        "monthlyPnd1Thb": 290,
+        "monthlyNetTakeHomeThb": 18835,
+        "annualNetTakeHomeThb": 376025
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "Annual bonus triggers 5% PIT: THB 20,000 + 150,000 bonus — Bonus raises taxable to 219,500 -> 69,500*5%=3,475/yr -> 290/mo"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-01-01",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "20000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "ssoCapThb": 17500,
+        "insurableWageThb": 17500,
+        "employeeSsoThb": 875,
+        "employerSsoThb": 875,
+        "monthlyNetTakeHomeThb": 19125
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "WINDOW START 2026-01-01: Default THB 20,000 — 2026 Phase 1 SSO ceiling effective start 2026-01-01 active"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2028-12-31",
+      "ruleVersion": "th-sso-2026",
+      "input": {
+        "monthlySalaryThb": "20000",
+        "ssoCapRule": "cap2026",
+        "pvdRatePct": "0",
+        "extraAllowancesThb": "0",
+        "annualBonusThb": "0"
+      },
+      "expected": {
+        "ssoCapThb": 17500,
+        "insurableWageThb": 17500,
+        "employeeSsoThb": 875,
+        "employerSsoThb": 875,
+        "monthlyNetTakeHomeThb": 19125
+      },
+      "sourceRefs": [
+        "https://www.sso.go.th/"
+      ],
+      "derivation": [
+        "WINDOW END 2028-12-31: Default THB 20,000 — 2026-2028 Phase 1 SSO ceiling window end 2028-12-31 active"
+      ]
+    }
+  ]
+}

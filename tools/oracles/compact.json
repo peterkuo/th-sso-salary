@@ -1,0 +1,136 @@
+{
+  "appId": "th-sso-salary",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "monthlySalaryThb": "20000",
+    "ssoCapRule": "cap2026",
+    "pvdRatePct": "0",
+    "extraAllowancesThb": "0",
+    "annualBonusThb": "0"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "20,000",
+        null
+      ],
+      "min": "0",
+      "max": "2000000",
+      "extra": [
+        ["0", 0],
+        ["1650", 1650],
+        ["17500", 17500],
+        ["50000", 50000],
+        ["-1", null],
+        ["17500.5", null]
+      ],
+      "basis": "TH-THB-SALARY: Strict non-negative whole-Baht monthly salary parser (0..2000000, 0 decimal places, ungrouped, unsigned)"
+    },
+    "fields": {
+      "monthlySalaryField": {
+        "field": "monthlySalaryThb",
+        "outputId": "employeeSsoThb",
+        "evaluationDate": "2026-06-01",
+        "valid": ["10000", 500],
+        "cases": [["", null], ["-1", null], ["2000001", null], ["20,000", null], ["17500.5", null]],
+        "basis": "Monthly gross salary in whole THB (0..2,000,000, ungrouped)"
+      },
+      "ssoCapRuleField": {
+        "field": "ssoCapRule",
+        "outputId": "employeeSsoThb",
+        "evaluationDate": "2026-06-01",
+        "valid": ["cap2025", 750],
+        "cases": [["", null], ["standard15000", null], ["2026", null]],
+        "basis": "SSO wage ceiling rule enum (cap2026 = THB 17,500 default; cap2025 = THB 15,000 legacy comparison)"
+      },
+      "pvdRateField": {
+        "field": "pvdRatePct",
+        "outputId": "monthlyPvdThb",
+        "evaluationDate": "2026-06-01",
+        "valid": ["5", 1000],
+        "cases": [["", null], ["-1", null], ["16", null], ["5.5", null]],
+        "basis": "Employee Provident Fund (PVD) rate integer 0..15%"
+      },
+      "extraAllowancesField": {
+        "field": "extraAllowancesThb",
+        "outputId": "totalDeductionsThb",
+        "evaluationDate": "2026-06-01",
+        "valid": ["60000", 230500],
+        "cases": [["", null], ["-100", null], ["2000001", null], ["60,000", null]],
+        "basis": "Extra annual tax allowances in whole THB (0..2,000,000, ungrouped)"
+      },
+      "annualBonusField": {
+        "field": "annualBonusThb",
+        "outputId": "annualGrossThb",
+        "evaluationDate": "2026-06-01",
+        "valid": ["50000", 290000],
+        "cases": [["", null], ["-1", null], ["10000001", null], ["50,000", null]],
+        "basis": "Annual bonus in whole THB (0..10,000,000, ungrouped)"
+      }
+    },
+    "boundaries": {
+      "ssoWageFloorCliff": {
+        "field": "monthlySalaryThb",
+        "outputId": "insurableWageThb",
+        "evaluationDate": "2026-06-01",
+        "before": ["1649", 1650],
+        "at": ["1650", 1650],
+        "after": ["1651", 1651],
+        "basis": "SSO Section 33 THB 1,650 wage floor: positive salaries < 1,650 clamp up to 1,650 (THB 83/mo); >= 1,650 use actual salary"
+      },
+      "ssoWageCap2026Cliff": {
+        "field": "monthlySalaryThb",
+        "outputId": "insurableWageThb",
+        "evaluationDate": "2026-06-01",
+        "before": ["17499", 17499],
+        "at": ["17500", 17500],
+        "after": ["17501", 17500],
+        "basis": "SSO 2026 Phase 1 THB 17,500 wage ceiling: salaries > 17,500 cap at 17,500 (THB 875/mo max)"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "Default: THB 20,000 salary, 2026 THB 17,500 cap, 0% PVD", {}, {"ssoCapThb": 17500, "insurableWageThb": 17500, "isSsoFloored": false, "isSsoCapped": true, "employeeSsoThb": 875, "employerSsoThb": 875, "monthlyPvdThb": 0, "annualGrossThb": 240000, "expenseDeductionThb": 100000, "personalAllowanceThb": 60000, "annualEmployeeSsoThb": 10500, "totalDeductionsThb": 170500, "netTaxableIncomeThb": 69500, "annualPitThb": 0, "marginalTaxRateBps": 0, "monthlyPnd1Thb": 0, "totalMonthlyDeductionsThb": 875, "monthlyNetTakeHomeThb": 19125, "annualNetTakeHomeThb": 229500}, "20k > 17.5k cap -> SSO 875/mo (10,500/yr); taxable 69,500 <= 150k -> 0 PIT; net 19,125/mo"],
+    ["O02", "LAW-SPEC Case 1: Salary THB 10,000 -> 5% = THB 500", {"monthlySalaryThb": "10000"}, {"insurableWageThb": 10000, "isSsoFloored": false, "isSsoCapped": false, "employeeSsoThb": 500, "employerSsoThb": 500, "annualEmployeeSsoThb": 6000, "expenseDeductionThb": 60000, "netTaxableIncomeThb": 0, "annualPitThb": 0, "monthlyPnd1Thb": 0, "monthlyNetTakeHomeThb": 9500, "annualNetTakeHomeThb": 114000}, "10,000 * 5% = 500 employee / 500 employer; net 9,500/mo"],
+    ["O03", "LAW-SPEC Case 2: Salary THB 15,000 -> 5% = THB 750", {"monthlySalaryThb": "15000"}, {"insurableWageThb": 15000, "isSsoFloored": false, "isSsoCapped": false, "employeeSsoThb": 750, "employerSsoThb": 750, "annualEmployeeSsoThb": 9000, "expenseDeductionThb": 90000, "netTaxableIncomeThb": 21000, "annualPitThb": 0, "monthlyNetTakeHomeThb": 14250, "annualNetTakeHomeThb": 171000}, "15,000 * 5% = 750 employee / 750 employer; taxable 21k -> 0 PIT; net 14,250/mo"],
+    ["O04", "LAW-SPEC Case 3: Exact 2026 cap THB 17,500 -> 5% = THB 875", {"monthlySalaryThb": "17500"}, {"ssoCapThb": 17500, "insurableWageThb": 17500, "isSsoFloored": false, "isSsoCapped": false, "employeeSsoThb": 875, "employerSsoThb": 875, "annualEmployeeSsoThb": 10500, "netTaxableIncomeThb": 39500, "annualPitThb": 0, "monthlyNetTakeHomeThb": 16625, "annualNetTakeHomeThb": 199500}, "17,500 * 5% = 875 exact 2026 cap (not exceeded); net 16,625/mo"],
+    ["O05", "LAW-SPEC Case 4: Salary THB 30,000 > 17,500 -> capped at THB 875", {"monthlySalaryThb": "30000"}, {"insurableWageThb": 17500, "isSsoCapped": true, "employeeSsoThb": 875, "employerSsoThb": 875, "annualGrossThb": 360000, "totalDeductionsThb": 170500, "netTaxableIncomeThb": 189500, "annualPitThb": 1975, "marginalTaxRateBps": 500, "monthlyPnd1Thb": 165, "totalMonthlyDeductionsThb": 1040, "monthlyNetTakeHomeThb": 28960, "annualNetTakeHomeThb": 347525}, "Capped at 17,500 -> 875 SSO; taxable 189,500 -> 39,500*5%=1,975 PIT -> 165/mo; net 28,960"],
+    ["O06", "LAW-SPEC Case 5: Salary THB 1,000 < 1,650 floor -> THB 83 HALF_UP", {"monthlySalaryThb": "1000"}, {"insurableWageThb": 1650, "isSsoFloored": true, "isSsoCapped": false, "employeeSsoThb": 83, "employerSsoThb": 83, "annualEmployeeSsoThb": 996, "netTaxableIncomeThb": 0, "annualPitThb": 0, "monthlyNetTakeHomeThb": 917, "annualNetTakeHomeThb": 11004}, "Floored at 1,650 -> 1,650*5%=82.5 -> HALF_UP 83 THB employee/employer; net 917"],
+    ["O07", "CLIFF: Floor - 1 (THB 1,649 -> floored at 1,650 -> THB 83)", {"monthlySalaryThb": "1649"}, {"insurableWageThb": 1650, "isSsoFloored": true, "employeeSsoThb": 83, "employerSsoThb": 83, "monthlyNetTakeHomeThb": 1566}, "1,649 < 1,650 floor -> insurable 1,650 -> 83 THB"],
+    ["O08", "CLIFF: Exact floor (THB 1,650 -> not floored -> THB 83 HALF_UP)", {"monthlySalaryThb": "1650"}, {"insurableWageThb": 1650, "isSsoFloored": false, "employeeSsoThb": 83, "employerSsoThb": 83, "monthlyNetTakeHomeThb": 1567}, "Exact 1,650 -> 82.5 -> HALF_UP 83 THB"],
+    ["O09", "CLIFF: Floor + 1 (THB 1,651 -> 82.55 -> THB 83 HALF_UP)", {"monthlySalaryThb": "1651"}, {"insurableWageThb": 1651, "isSsoFloored": false, "employeeSsoThb": 83, "employerSsoThb": 83, "monthlyNetTakeHomeThb": 1568}, "1,651 * 5% = 82.55 -> HALF_UP 83 THB"],
+    ["O10", "HALF_UP tie: THB 1,670 -> 83.5 -> THB 84", {"monthlySalaryThb": "1670"}, {"insurableWageThb": 1670, "employeeSsoThb": 84, "employerSsoThb": 84, "monthlyNetTakeHomeThb": 1586}, "1,670 * 5% = 83.5 -> HALF_UP rounds up to 84 THB"],
+    ["O11", "HALF_UP below half: THB 1,669 -> 83.45 -> THB 83", {"monthlySalaryThb": "1669"}, {"insurableWageThb": 1669, "employeeSsoThb": 83, "employerSsoThb": 83, "monthlyNetTakeHomeThb": 1586}, "1,669 * 5% = 83.45 -> HALF_UP rounds down to 83 THB"],
+    ["O12", "CLIFF: 2026 cap - 1 (THB 17,499 -> 874.95 -> THB 875)", {"monthlySalaryThb": "17499"}, {"insurableWageThb": 17499, "isSsoCapped": false, "employeeSsoThb": 875, "employerSsoThb": 875, "monthlyNetTakeHomeThb": 16624}, "17,499 * 5% = 874.95 -> HALF_UP 875 THB (uncapped)"],
+    ["O13", "CLIFF: 2026 cap + 1 (THB 17,501 -> capped at 17,500 -> THB 875)", {"monthlySalaryThb": "17501"}, {"insurableWageThb": 17500, "isSsoCapped": true, "employeeSsoThb": 875, "employerSsoThb": 875, "monthlyNetTakeHomeThb": 16626}, "17,501 > 17,500 -> capped at 17,500 -> 875 THB"],
+    ["O14", "Legacy 2025 cap comparison: THB 20,000 with cap2025 -> THB 750", {"monthlySalaryThb": "20000", "ssoCapRule": "cap2025"}, {"ssoCapThb": 15000, "insurableWageThb": 15000, "isSsoCapped": true, "employeeSsoThb": 750, "employerSsoThb": 750, "annualEmployeeSsoThb": 9000, "netTaxableIncomeThb": 71000, "annualPitThb": 0, "monthlyNetTakeHomeThb": 19250}, "Legacy 2025 cap 15,000 -> 750/mo (9,000/yr); net 19,250"],
+    ["O15", "Legacy 2025 exact cap: THB 15,000 with cap2025 -> THB 750 (not exceeded)", {"monthlySalaryThb": "15000", "ssoCapRule": "cap2025"}, {"ssoCapThb": 15000, "insurableWageThb": 15000, "isSsoCapped": false, "employeeSsoThb": 750, "employerSsoThb": 750, "monthlyNetTakeHomeThb": 14250}, "Exact 15,000 cap -> 750/mo, isSsoCapped=false"],
+    ["O16", "Legacy 2025 cap + 1: THB 15,001 with cap2025 -> capped at 15,000 -> THB 750", {"monthlySalaryThb": "15001", "ssoCapRule": "cap2025"}, {"ssoCapThb": 15000, "insurableWageThb": 15000, "isSsoCapped": true, "employeeSsoThb": 750, "monthlyNetTakeHomeThb": 14251}, "15,001 > 15,000 legacy cap -> 750/mo, isSsoCapped=true"],
+    ["O17", "Legacy 2025 floor: THB 1,000 with cap2025 -> floored at 1,650 -> THB 83", {"monthlySalaryThb": "1000", "ssoCapRule": "cap2025"}, {"ssoCapThb": 15000, "insurableWageThb": 1650, "isSsoFloored": true, "employeeSsoThb": 83, "employerSsoThb": 83}, "Floor 1,650 applies equally -> 83 THB"],
+    ["O18", "ZERO BOUNDARY: THB 0 salary -> all zero", {"monthlySalaryThb": "0"}, {"insurableWageThb": 0, "isSsoFloored": false, "isSsoCapped": false, "employeeSsoThb": 0, "employerSsoThb": 0, "annualGrossThb": 0, "personalAllowanceThb": 0, "annualPitThb": 0, "monthlyPnd1Thb": 0, "monthlyNetTakeHomeThb": 0, "annualNetTakeHomeThb": 0}, "Zero salary yields zero SSO, zero allowances, zero tax, zero net"],
+    ["O19", "Tiny salary THB 50 < THB 83 floor SSO -> net floored at 0", {"monthlySalaryThb": "50"}, {"insurableWageThb": 1650, "isSsoFloored": true, "employeeSsoThb": 83, "monthlyNetTakeHomeThb": 0, "annualNetTakeHomeThb": 0}, "50 - 83 < 0 -> net take-home floors at 0 THB"],
+    ["O20", "Mid-career THB 50,000 + 5% PVD (2026 cap, 10% PIT bracket)", {"monthlySalaryThb": "50000", "pvdRatePct": "5"}, {"employeeSsoThb": 875, "monthlyPvdThb": 2500, "annualGrossThb": 600000, "pvdDeductibleThb": 30000, "totalDeductionsThb": 200500, "netTaxableIncomeThb": 399500, "annualPitThb": 17450, "marginalTaxRateBps": 1000, "monthlyPnd1Thb": 1454, "totalMonthlyDeductionsThb": 4829, "monthlyNetTakeHomeThb": 45171, "annualNetTakeHomeThb": 542050}, "Taxable 399,500: 7,500 + 99,500*10%=17,450/yr -> 1,454/mo; net 45,171/mo"],
+    ["O21", "Mid-career THB 50,000 + 5% PVD (legacy 2025 cap comparison)", {"monthlySalaryThb": "50000", "pvdRatePct": "5", "ssoCapRule": "cap2025"}, {"employeeSsoThb": 750, "annualEmployeeSsoThb": 9000, "netTaxableIncomeThb": 401000, "annualPitThb": 17600, "monthlyPnd1Thb": 1467, "totalMonthlyDeductionsThb": 4717, "monthlyNetTakeHomeThb": 45283, "annualNetTakeHomeThb": 543400}, "2025 SSO 750 -> taxable 401,000 -> PIT 17,600/yr -> 1,467/mo; net 45,283"],
+    ["O22", "PIT 0% bracket: THB 25,000, 0% PVD -> taxable 129,500 -> 0 PIT", {"monthlySalaryThb": "25000"}, {"employeeSsoThb": 875, "annualGrossThb": 300000, "netTaxableIncomeThb": 129500, "annualPitThb": 0, "marginalTaxRateBps": 0, "monthlyPnd1Thb": 0, "monthlyNetTakeHomeThb": 24125}, "300k - 170.5k = 129,500 <= 150k exempt threshold -> 0 PIT"],
+    ["O23", "PIT 15% bracket: THB 75,000 + 5% PVD", {"monthlySalaryThb": "75000", "pvdRatePct": "5"}, {"employeeSsoThb": 875, "monthlyPvdThb": 3750, "pvdDeductibleThb": 45000, "netTaxableIncomeThb": 684500, "annualPitThb": 55175, "marginalTaxRateBps": 1500, "monthlyPnd1Thb": 4598, "totalMonthlyDeductionsThb": 9223, "monthlyNetTakeHomeThb": 65777}, "Taxable 684,500 -> 27,500 + 184,500*15%(27,675) = 55,175/yr -> 4,598/mo"],
+    ["O24", "PIT 20% bracket: THB 100,000 + 5% PVD", {"monthlySalaryThb": "100000", "pvdRatePct": "5"}, {"employeeSsoThb": 875, "monthlyPvdThb": 5000, "pvdDeductibleThb": 60000, "netTaxableIncomeThb": 969500, "annualPitThb": 108900, "marginalTaxRateBps": 2000, "monthlyPnd1Thb": 9075, "totalMonthlyDeductionsThb": 14950, "monthlyNetTakeHomeThb": 85050}, "Taxable 969,500 -> 65,000 + 219,500*20%(43,900) = 108,900/yr -> 9,075/mo"],
+    ["O25", "PIT 25% bracket + extra allowances + bonus: THB 120k, 5% PVD, 60k allow, 120k bonus", {"monthlySalaryThb": "120000", "pvdRatePct": "5", "extraAllowancesThb": "60000", "annualBonusThb": "120000"}, {"employeeSsoThb": 875, "monthlyPvdThb": 6000, "annualGrossThb": 1560000, "totalDeductionsThb": 302500, "netTaxableIncomeThb": 1257500, "annualPitThb": 179375, "marginalTaxRateBps": 2500, "monthlyPnd1Thb": 14948, "totalMonthlyDeductionsThb": 21823, "monthlyNetTakeHomeThb": 98177, "annualNetTakeHomeThb": 1298125}, "Taxable 1,257,500 -> 115,000 + 257,500*25%(64,375) = 179,375/yr -> 14,948/mo"],
+    ["O26", "PIT 30% bracket + PVD 500k cap: THB 400,000 + 15% PVD", {"monthlySalaryThb": "400000", "pvdRatePct": "15"}, {"employeeSsoThb": 875, "monthlyPvdThb": 60000, "pvdDeductibleThb": 500000, "totalDeductionsThb": 670500, "netTaxableIncomeThb": 4129500, "annualPitThb": 1003850, "marginalTaxRateBps": 3000, "monthlyPnd1Thb": 83654, "totalMonthlyDeductionsThb": 144529, "monthlyNetTakeHomeThb": 255471, "annualNetTakeHomeThb": 3065650}, "Annual PVD 720k capped at 500k deductible; taxable 4,129,500 -> PIT 1,003,850/yr"],
+    ["O27", "PIT 35% top bracket: THB 600,000, 0% PVD", {"monthlySalaryThb": "600000"}, {"employeeSsoThb": 875, "annualGrossThb": 7200000, "netTaxableIncomeThb": 7029500, "annualPitThb": 1975325, "marginalTaxRateBps": 3500, "monthlyPnd1Thb": 164610, "monthlyNetTakeHomeThb": 434515}, "Taxable 7,029,500 -> 1,265,000 + 2,029,500*35%(710,325) = 1,975,325/yr -> 164,610/mo"],
+    ["O28", "Extra allowances eliminate PIT: THB 50,000 + 400,000 extra allowances", {"monthlySalaryThb": "50000", "extraAllowancesThb": "400000"}, {"totalDeductionsThb": 570500, "netTaxableIncomeThb": 29500, "annualPitThb": 0, "monthlyPnd1Thb": 0, "monthlyNetTakeHomeThb": 49125}, "600k - 570.5k = 29,500 <= 150k -> 0 PIT; net 49,125/mo"],
+    ["O29", "PVD HALF_UP down: THB 25,005 at 3% PVD -> 750.15 -> THB 750", {"monthlySalaryThb": "25005", "pvdRatePct": "3"}, {"employeeSsoThb": 875, "monthlyPvdThb": 750, "pvdDeductibleThb": 9000, "netTaxableIncomeThb": 120560, "annualPitThb": 0, "monthlyNetTakeHomeThb": 23380}, "25,005 * 3% = 750.15 -> 750 THB; net 23,380/mo"],
+    ["O30", "Double HALF_UP tie: THB 15,050 at 3% PVD (451.5->452) & 5% SSO (752.5->753)", {"monthlySalaryThb": "15050", "pvdRatePct": "3"}, {"insurableWageThb": 15050, "employeeSsoThb": 753, "employerSsoThb": 753, "monthlyPvdThb": 452, "monthlyNetTakeHomeThb": 13845}, "15,050*5%=752.5->753 SSO; 15,050*3%=451.5->452 PVD; net 13,845"],
+    ["O31", "MAX BOUNDARY: THB 2,000,000 monthly salary, 0% PVD", {"monthlySalaryThb": "2000000"}, {"insurableWageThb": 17500, "employeeSsoThb": 875, "annualGrossThb": 24000000, "netTaxableIncomeThb": 23829500, "annualPitThb": 7855325, "marginalTaxRateBps": 3500, "monthlyPnd1Thb": 654610, "monthlyNetTakeHomeThb": 1344515}, "Max salary boundary: 1,265,000 + 18,829,500*35% = 7,855,325/yr -> 654,610/mo"],
+    ["O32", "Annual bonus triggers 5% PIT: THB 20,000 + 150,000 bonus", {"monthlySalaryThb": "20000", "annualBonusThb": "150000"}, {"annualGrossThb": 390000, "netTaxableIncomeThb": 219500, "annualPitThb": 3475, "marginalTaxRateBps": 500, "monthlyPnd1Thb": 290, "monthlyNetTakeHomeThb": 18835, "annualNetTakeHomeThb": 376025}, "Bonus raises taxable to 219,500 -> 69,500*5%=3,475/yr -> 290/mo"],
+    ["O33", "WINDOW START 2026-01-01: Default THB 20,000", {}, {"ssoCapThb": 17500, "insurableWageThb": 17500, "employeeSsoThb": 875, "employerSsoThb": 875, "monthlyNetTakeHomeThb": 19125}, "2026 Phase 1 SSO ceiling effective start 2026-01-01 active", "2026-01-01", "boundary"],
+    ["O34", "WINDOW END 2028-12-31: Default THB 20,000", {}, {"ssoCapThb": 17500, "insurableWageThb": 17500, "employeeSsoThb": 875, "employerSsoThb": 875, "monthlyNetTakeHomeThb": 19125}, "2026-2028 Phase 1 SSO ceiling window end 2028-12-31 active", "2028-12-31", "boundary"]
+  ]
+}
